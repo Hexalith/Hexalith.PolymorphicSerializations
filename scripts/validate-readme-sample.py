@@ -1,6 +1,5 @@
 """Pack the Release build and run the quickstart against its exact packages."""
 
-import os
 import re
 import shutil
 import subprocess
@@ -50,7 +49,7 @@ def run_sample(work: Path) -> None:
     sample.mkdir()
     shutil.copyfile(ROOT / "global.json", sample / "global.json")
     # A private package cache plus a local-only feed rules out installed or published copies.
-    env = dict(os.environ, NUGET_PACKAGES=str(work / "packages"))
+    packages = work / "packages"
     (sample / "NuGet.Config").write_text(
         '<configuration><packageSources><clear/><add key="local" value="../feed"/></packageSources>'
         '<fallbackPackageFolders><clear/></fallbackPackageFolders>'
@@ -74,9 +73,10 @@ def run_sample(work: Path) -> None:
     )
     (sample / "Models.cs").write_text(code[0] + "\n", encoding="utf-8")
     (sample / "Program.cs").write_text(code[1] + "\n", encoding="utf-8")
-    subprocess.run(["dotnet", "restore", "--configfile", "NuGet.Config"], cwd=sample, env=env, check=True)
-    subprocess.run(["dotnet", "build", "--no-restore", "-c", "Release"], cwd=sample, env=env, check=True)
-    result = subprocess.check_output(["dotnet", "bin/Release/net11.0/MyProject.dll"], cwd=sample, env=env, text=True)
+    subprocess.run(["dotnet", "restore", "--configfile", "NuGet.Config", "--packages", str(packages)],
+                   cwd=sample, check=True)
+    subprocess.run(["dotnet", "build", "--no-restore", "-c", "Release"], cwd=sample, check=True)
+    result = subprocess.check_output(["dotnet", f"{sample}/bin/Release/net11.0/MyProject.dll"], text=True)
     if result.splitlines() != output[0].splitlines():
         raise ValueError(f"README.md: expected {output[0]!r}, got {result!r}")
     print(f"Verified both packed READMEs and the documented result: {output[0]}")
