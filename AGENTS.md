@@ -120,3 +120,45 @@ ranges: these instructions and the shared guard protect the owned portions of
 settings, instruction files and `.gitmodules`. Never install these denies in
 machine-wide settings or work around them through another tool.
 <!-- hexalith-cicd:end -->
+
+<!-- bmad:context -->
+<!-- Verified 2026-12-04 against 10de2c1. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
+
+## Hexalith.PolymorphicSerializations
+
+Polymorphic `System.Text.Json` serialization library (`net11.0`) and Roslyn incremental source generator (`netstandard2.0`) for C#/.NET. Built on .NET SDK `11.0.100` (`global.json`) with xUnit v3, Shouldly, and Central Package Management. Usage docs live in `README.md`, runnable sample in `examples/DeserializeFileMessages/`, and platform baseline rules in `references/Hexalith.AI.Tools/hexalith-llm-instructions.md`.
+
+## Policy
+
+- Keep implementation simple and pragmatic; keep `Hexalith.PolymorphicSerializations` free of external runtime dependencies (use .NET BCL / `System.Text.Json` only).
+- Do not implement capabilities owned by other Hexalith modules (`EventStore`, `Memories`, `FrontComposer`, etc.); keep this repository strictly scoped to polymorphic JSON serialization and its source generator.
+- Never bump or edit `references/Hexalith.Builds` from this repository — `Hexalith.CiCd` owns it and reverts local bumps automatically; propose build or CI changes in `Hexalith.CiCd`.
+- Use Microsoft Learn (`https://learn.microsoft.com/`) as the authoritative reference for .NET, `System.Text.Json`, and Roslyn APIs.
+
+## Where things are
+
+- Runtime library: `src/libraries/Hexalith.PolymorphicSerializations/` (`PolymorphicSerializationAttribute.cs`, `PolymorphicSerializationResolver.cs`, `PolymorphicHelper.cs`)
+- Roslyn source generator: `src/libraries/Hexalith.PolymorphicSerializations.CodeGenerators/SerializationMapperSourceGenerator.cs`
+- Unit tests: `test/Hexalith.PolymorphicSerializations.Tests/`
+- End-to-end sample: `examples/DeserializeFileMessages/`
+- CI README/package verification: `scripts/validate-readme-sample.py` (invoked by `.github/actions/after-unit-tests/action.yml`)
+
+## Running and verifying
+
+- Target .NET SDK `11.0.100` (`rollForward: latestPatch` in `global.json`): runtime, tests, and sample target `net11.0`; `CodeGenerators` must remain `netstandard2.0`.
+- Run tests against the test project, not the solution: `dotnet test --project test/Hexalith.PolymorphicSerializations.Tests/Hexalith.PolymorphicSerializations.Tests.csproj` (`global.json` uses Microsoft.Testing.Platform). For single-test filtering, invoke the built test executable with `-class` or `-method` instead of `dotnet test --filter`.
+- After a Release build, run `python3 scripts/validate-readme-sample.py` to verify NuGet packing and the `README.md` Quick Start sample — `references/Hexalith.Builds/check.py` skips CI's `after-unit-tests` hook locally.
+- Run `python3 references/Hexalith.Builds/check.py` only on a clean git working tree and index (after committing, before pushing); its commitlint rejects `chore:` commits (use `build`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, or `test`).
+
+## Conventions that differ from defaults
+
+- Keep `PolymorphicSerializationAttribute` and `SerializationMapperSourceGenerator` in lockstep: the generator matches the attribute's metadata name, reads positional constructor arguments by index (`[0]` name, `[1]` version), and duplicates the `{Name}V{Version}` discriminator rule.
+- In `src/libraries/Hexalith.PolymorphicSerializations.CodeGenerators/`: keep `netstandard2.0`, `<SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>` (avoids `NU5128`), no `<GeneratePackageOnBuild>`, and emit `<content>` rather than `<summary>` XML doc tags on generated `partial record` types so user doc comments do not collide.
+- Keep `<ProjectRoot>` overridden after importing `Hexalith.Build.props` in root `Directory.Build.props`; removing or moving it breaks `dotnet pack` with `NU5019` (`references/README.md` not found).
+- Do not re-enable `new()`, apparent `var`, or `[]` collection expressions in `.editorconfig`; they are disabled intentionally for StyleCop compatibility, so use explicit types and `new T(...)`.
+
+## Known pitfalls
+
+- Do not change the fenced-block count or order under `README.md` `## Quick Start` without updating `scripts/validate-readme-sample.py` — CI parses exactly two `csharp` blocks (`Models.cs`, `Program.cs`) and one `text` expected-output block and asserts exact stdout against freshly packed `.nupkg`s.
+
+<!-- /bmad:context -->
