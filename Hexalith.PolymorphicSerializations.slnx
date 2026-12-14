@@ -2,16 +2,10 @@
   <Folder Name="/.build/">
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
-    <File Path="package.json" />
-  </Folder>
-  <Folder Name="/.github/" />
-  <Folder Name="/.github/workflows/">
-    <File Path=".github/workflows/build-release.yml" />
   </Folder>
   <Folder Name="/.project/">
     <File Path=".gitignore" />
     <File Path=".gitmodules" />
-    <File Path="DOCUMENTATION.ai.md" />
     <File Path="LICENSE" />
     <File Path="README.md" />
     <File Path="references/Hexalith.Builds/.clinerules" />

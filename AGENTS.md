@@ -46,14 +46,26 @@ Before working in a Hexalith repository, locate, read, and follow
 
 - Before Git work, inspect the current repository's branch, working tree,
   remotes, and recent history.
-- Any commit message an assistant creates, suggests, or uses, including Claude,
-  Codex, Cursor, GitHub Copilot, and supported Visual Studio Copilot commit-message
-  generation, must follow Conventional Commits and satisfy both the owning
-  repository's effective commitlint policy and its tracked Git guidance.
-- Before presenting or using a message, an assistant capable of running repository tooling must validate the exact full candidate with the owning repository's pinned commitlint CLI and preserve successful validation evidence.
-  If validation rejects the candidate, report the rule violations, revise the message, and revalidate it; if the validator cannot run, report the exact command and blocker and do not present or use the candidate until validation succeeds. Never bypass commit validation.
-- When repository instructions are enabled, Visual Studio 2026 version 18.6 and later reads `.github/copilot-instructions.md`; older, disabled, or unsupported cases are not controlled by this file.
-  These instructions guide generation but cannot execute commitlint or guarantee compliance; the installed commit-message hook and blocking CI commitlint gate remain enforcement layers.
+- Any assistant that proposes or generates a commit message—including Claude,
+  Codex, Cursor, GitHub Copilot, and Visual Studio's Copilot commit-message
+  generator—must follow the Conventional Commits policy enforced by
+  `references/Hexalith.Builds/Github/guard/commitlint_bridge.mjs`.
+- Generate a Conventional Commit header in the form
+  `<type>[optional scope][!]: <description>`. Allowed types are `build`, `ci`,
+  `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, and `test`
+  (`chore` is disallowed). Use a concise lowercase imperative description, a
+  space after the colon, and no trailing period. Put supporting detail in a
+  body after a blank line instead of lengthening the header.
+- Never exceed the configured `header-max-length` for the commit title/header
+  or `body-max-line-length` for any body line. This repository sets both limits
+  to 200 characters.
+- Validate committed history against `origin/main` with
+  `python3 references/Hexalith.Builds/check.py` before pushing. Never bypass
+  commit validation.
+- Before integrating a dependency or bot branch, verify every incoming commit
+  against the same Conventional Commit rules. Integrate branches with invalid
+  messages using a squash merge and one validated Conventional Commit. Keep
+  published history and commitlint rules intact.
 - In an umbrella workspace, initialize or update only dependencies declared by
   the top-level workspace `.gitmodules` file.
 - Never initialize or update a submodule's nested submodules unless the user
